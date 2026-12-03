@@ -23,6 +23,8 @@ logging:
 proxy:
   ssl: true
   host: filecrypt.dupuis.io
+  run:
+    log_max_size: ""
   logging:
     request_headers:
       - X-Forwarded-Proto
