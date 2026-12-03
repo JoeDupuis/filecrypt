@@ -52,6 +52,6 @@ class UploadsController < ApplicationController
     end
 
     def upload_params
-      params.expect(upload: [:file])
+      params.expect(upload: [ :file ])
     end
 end

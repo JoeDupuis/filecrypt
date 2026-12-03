@@ -3,9 +3,9 @@
 one:
   bearer: one
   bearer_type: Bearer
-  token: MyString
+  token_digest: digest_one
 
 two:
   bearer: two
   bearer_type: Bearer
-  token: MyString
+  token_digest: digest_two
