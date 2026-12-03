@@ -17,7 +17,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resources :uploads, only: [:index, :create]
+      resources :uploads, only: [ :index, :create ]
     end
   end
 

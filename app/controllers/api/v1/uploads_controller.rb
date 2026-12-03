@@ -11,6 +11,6 @@ class Api::V1::UploadsController < ApiController
   private
 
   def upload_params
-    params.expect(upload: [:file])
+    params.expect(upload: [ :file ])
   end
 end

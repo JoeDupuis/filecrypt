@@ -5,6 +5,6 @@ class AdminController < ActionController::Base
 
   def require_admin
     resume_session
-    raise ActionController::RoutingError.new('Not Found') unless Current.user&.admin?
+    raise ActionController::RoutingError.new("Not Found") unless Current.user&.admin?
   end
 end
