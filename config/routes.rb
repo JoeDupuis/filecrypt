@@ -1,4 +1,8 @@
 Rails.application.routes.draw do
+  # Active Storage lets anyone, signed in or not, store files through this endpoint.
+  # Uploads go through the app's own forms and API, so it stays closed.
+  match "/rails/active_storage/direct_uploads", to: ->(_env) { [ 404, {}, [] ] }, via: :all
+
   resources :uploads
   resource :session
   resources :passwords, param: :token
