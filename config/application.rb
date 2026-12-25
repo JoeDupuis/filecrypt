@@ -16,6 +16,15 @@ module Filecrypt
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # Uploaded files are only ever decoded in the Hot Cell container (see hotcell/),
+    # which has no network, no secrets and no access to the app's files.
+    config.active_storage.variant_processor = ActiveStorage::HotCell::Client::Transformers::Image::Vips
+    config.active_storage.previewers = [ ActiveStorage::HotCell::Client::Previewers::Video::FFmpeg ]
+
+    # Nothing uses the width, height or duration, and Rails reads them during the upload
+    # request, so an upload would fail whenever the cell is down.
+    config.active_storage.analyzers = []
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files
