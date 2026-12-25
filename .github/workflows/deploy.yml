@@ -44,9 +44,37 @@ jobs:
       - name: Install 1Password CLI
         uses: 1password/install-cli-action@v1
 
+      - name: Build and start the Hot Cell container
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          OP_ACCOUNT: ${{ secrets.OP_ACCOUNT }}
+          OP_SECRETS: ${{ secrets.OP_SECRETS }}
+        run: |
+          image="joedupuis/filecrypt:hotcell-$(git rev-parse HEAD)"
+          bin/kamal registry login --skip-remote
+          docker build --pull --tag "$image" hotcell
+          docker push "$image"
+          bin/kamal accessory reboot active_storage
+          for attempt in 1 2 3 4 5; do
+            sleep 3
+            bin/kamal accessory exec active_storage --reuse "bundle exec hotcell-health" && exit 0
+          done
+          echo "::error::The Hot Cell container is not healthy, so the app was not deployed"
+          exit 1
+
       - name: Deploy with Kamal
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
           OP_ACCOUNT: ${{ secrets.OP_ACCOUNT }}
           OP_SECRETS: ${{ secrets.OP_SECRETS }}
         run: bin/kamal deploy
+
+      # Kamal cleans up old app images but not old accessory images, which are about 1 GB each.
+      - name: Remove old Hot Cell images from the server
+        continue-on-error: true
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          OP_ACCOUNT: ${{ secrets.OP_ACCOUNT }}
+          OP_SECRETS: ${{ secrets.OP_SECRETS }}
+        run: |
+          bin/kamal server exec "docker image ls joedupuis/filecrypt --format '{{.Repository}}:{{.Tag}}' | grep :hotcell- | grep -v :hotcell-$(git rev-parse HEAD) | xargs -r docker rmi"
