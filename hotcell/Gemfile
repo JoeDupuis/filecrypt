@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+# Keep this at the version of activestorage-hotcell-client in the app's Gemfile.lock.
+gem "activestorage-hotcell-server", "1.2.0"

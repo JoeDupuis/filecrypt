@@ -1,2 +1,11 @@
-#!/usr/bin/env ruby
-exec "./bin/rails", "server", *ARGV
+#!/usr/bin/env sh
+
+if ! gem list foreman -i --silent; then
+  echo "Installing foreman..."
+  gem install foreman
+fi
+
+BUNDLE_GEMFILE=hotcell/Gemfile bundle check > /dev/null || BUNDLE_GEMFILE=hotcell/Gemfile bundle install
+
+export PORT="${PORT:-3000}"
+exec foreman start -f Procfile.dev "$@"
